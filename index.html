@@ -67,14 +67,14 @@ $$('input').forEach(i=>i.addEventListener('change',sync));sync();
 if(!WHATSAPP)$$('.wa').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('#warn')?.remove();const d=document.createElement('div');d.id='warn';d.role='status';d.textContent='Vista previa: falta poner el número de WhatsApp.';document.body.append(d);setTimeout(()=>d.remove(),3500)}));
 const story=$('#historia'),stage=$('#stage'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let busy=0;
 // Vela: cuadros del video, todos en vela.bin; S = tamaño de cada cuadro
-const S=[6234,6250,6282,6304,6272,6620,6264,6316,6374,6162,6240,6146,6136,6232,6314,6230,6112,6100,6042,6076,6058,6008,5958,5928,5874,5932,5586,5676,5838,6014,6112,6244,6376,6416,6466,6326,6512,6494,6932,6694,7520,7646,7640,7752,7800,7818,7684,7814,7704,7702,7682,7738,7910,8118,7906,7942,7998,7958,7920,7950,7932,7948,7886,7952],ctx=$('#vela').getContext('2d'),fr=[];let aim=0,cur=0,run=0,last=0,shown=-1,seen=0;
+const S=[6234,6250,6282,6304,6264,6378,6384,6316,6300,6164,6222,6338,6224,6218,6348,6318,6338,6186,6164,6248,6252,6312,6266,6140,6138,6120,6018,5764,5790,5884,5850,6170,6160,6318,6416,6466,6326,6512,6488,7264,6988,7656,7690,7696,7800,7802,7742,7738,7910,8108,8118,7934,7994,7906,7962,7998,7922,7908,7920,7900,7932,7948,7910,7952],ctx=$('#vela').getContext('2d'),fr=[];let aim=0,cur=0,run=0,last=0,shown=-1,seen=0;
 const paint=n=>{for(let k=n;k>=0;k--){const i=fr[k];if(i&&i.complete&&i.naturalWidth){if(k!==shown){ctx.drawImage(i,0,0,576,720);shown=k}return}}};
 const tick=t=>{run=0;const end=S.length-1;cur+=(aim-cur)*(1-Math.exp(-Math.min(400,t-last)/80));last=t;if(Math.abs(aim-cur)<.05)cur=aim;let n=Math.round(cur);
 if(!still&&aim>end-.5&&cur>end-1){const w=Math.floor(t/90)%8;n=end-(w<5?w:8-w)}
 paint(n);if(seen&&fr.length&&(cur!==aim||(!still&&aim>end-.5)))go()};
 const go=()=>{if(!run)run=requestAnimationFrame(tick)};
 const poster=new Image;poster.src='vela-final.webp';if(still)poster.onload=()=>ctx.drawImage(poster,0,0,576,720);
-const load=()=>fetch('vela.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{let o=0;S.forEach((z,k)=>{const i=new Image;i.onload=()=>{if(k<=Math.round(cur))go()};i.src=URL.createObjectURL(new Blob([b.slice(o,o+z)],{type:'image/webp'}));o+=z;fr[k]=i})}).catch(()=>ctx.drawImage(poster,0,0,576,720));
+const load=()=>fetch('vela.bin?v=2').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{let o=0;S.forEach((z,k)=>{const i=new Image;i.onload=()=>{if(k<=Math.round(cur))go()};i.src=URL.createObjectURL(new Blob([b.slice(o,o+z)],{type:'image/webp'}));o+=z;fr[k]=i})}).catch(()=>ctx.drawImage(poster,0,0,576,720));
 if(!still){let got=0;const start=()=>{if(!got){got=1;load()}};addEventListener('load',()=>setTimeout(start,300));new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)start(),go()},{rootMargin:'300px'}).observe(story)}
 
 const draw=()=>{busy=0;const r=story.getBoundingClientRect(),h=innerHeight,p=still?1:Math.min(1,Math.max(0,(h*.35-r.top)/(r.height-h*(innerWidth>760?.7:.88))));

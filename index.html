@@ -1,558 +1,82 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EnglishMaster Pro - Aprende Inglés</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
-            --secondary: #ec4899;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --error: #ef4444;
-            --bg-primary: #ffffff;
-            --bg-secondary: #f8fafc;
-            --text-primary: #1e293b;
-            --text-secondary: #64748b;
-            --border: #e2e8f0;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            --glow: 0 0 20px rgba(99, 102, 241, 0.5);
-        }
-
-        [data-theme="dark"] {
-            --bg-primary: #0f172a;
-            --bg-secondary: #1e293b;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --border: #334155;
-            --glow: 0 0 30px rgba(99, 102, 241, 0.8);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: var(--bg-secondary);
-            color: var(--text-primary);
-            line-height: 1.6;
-            transition: all 0.3s ease;
-            overflow-x: hidden;
-        }
-
-        /* Animated Background */
-        .bg-animation {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden;
-        }
-        .bg-animation::before {
-            content: ''; position: absolute; width: 200%; height: 200%;
-            background: linear-gradient(45deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.1) 50%, rgba(16, 185, 129, 0.1) 100%);
-            animation: rotateBg 20s linear infinite;
-        }
-        @keyframes rotateBg { 0% { transform: translate(-50%, -50%) rotate(0deg); } 100% { transform: translate(-50%, -50%) rotate(360deg); } }
-
-        /* Header with Glass Effect */
-        .header {
-            background: rgba(99, 102, 241, 0.95); backdrop-filter: blur(10px); color: white;
-            padding: 1rem 2rem; position: sticky; top: 0; z-index: 1000;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .header-content { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-        .logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; font-weight: 700; text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
-        .logo i { font-size: 2rem; animation: float 3s ease-in-out infinite; }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-
-        .header-actions { display: flex; gap: 1rem; align-items: center; }
-        .theme-toggle, .user-stats {
-            background: rgba(255, 255, 255, 0.2); border: none; color: white; padding: 0.5rem 1rem;
-            border-radius: 8px; cursor: pointer; transition: all 0.3s; backdrop-filter: blur(5px);
-        }
-        .theme-toggle:hover, .user-stats:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-2px) scale(1.05); box-shadow: var(--glow); }
-
-        /* Progress Bar */
-        .progress-container { background: var(--bg-primary); padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
-        .progress-container::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent); animation: shimmer 2s infinite; }
-        @keyframes shimmer { 0% { left: -100%; } 100% { left: 100%; } }
-        .progress-wrapper { max-width: 1400px; margin: 0 auto; }
-        .progress-info { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-secondary); }
-        .progress-bar { height: 10px; background: var(--border); border-radius: 10px; overflow: hidden; position: relative; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); width: 12.5%; transition: width 0.5s ease; border-radius: 10px; box-shadow: 0 0 10px rgba(99, 102, 241, 0.5); }
-
-        /* Level Tabs */
-        .level-tabs { background: var(--bg-primary); padding: 1rem 2rem; border-bottom: 1px solid var(--border); position: sticky; top: 73px; z-index: 999; perspective: 1000px; }
-        .tabs-wrapper { max-width: 1400px; margin: 0 auto; display: flex; gap: 0.5rem; overflow-x: auto; }
-        .tab { padding: 0.75rem 1.5rem; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; border-radius: 8px; font-weight: 500; transition: all 0.3s; white-space: nowrap; }
-        .tab:hover { background: var(--bg-secondary); color: var(--primary); transform: translateY(-3px) rotateX(10deg); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1); }
-        .tab.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4); }
-
-        /* Main Container */
-        .main-container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; display: grid; grid-template-columns: 300px 1fr; gap: 2rem; }
-
-        /* Sidebar */
-        .sidebar {
-            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-radius: 16px;
-            padding: 1.5rem; box-shadow: var(--shadow-lg); height: fit-content; position: sticky; top: 140px;
-            border: 1px solid rgba(255, 255, 255, 0.2); transition: all 0.3s;
-        }
-        .sidebar:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2); }
-        .sidebar-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-primary); }
-        .module-list { list-style: none; }
-        .module-item {
-            padding: 0.75rem; margin-bottom: 0.5rem; border-radius: 8px; cursor: pointer;
-            transition: all 0.3s; display: flex; align-items: center; gap: 0.75rem; border: 2px solid transparent;
-        }
-        .module-item:hover { background: var(--bg-secondary); border-color: var(--primary); transform: translateX(10px) scale(1.02); box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3); }
-        .module-item.active { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; transform: translateX(10px) scale(1.05); box-shadow: 0 10px 25px rgba(99, 102, 241, 0.5); }
-        .module-item.locked { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
-        .module-number { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.9rem; }
-        .module-item.active .module-number { background: rgba(255, 255, 255, 0.3); animation: pulse 2s infinite; }
-        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-
-        /* Content Area */
-        .content-area { background: var(--bg-primary); border-radius: 16px; padding: 2rem; box-shadow: var(--shadow); transform-style: preserve-3d; perspective: 1000px; min-height: 600px; }
-        .unit-header { margin-bottom: 2rem; animation: slideInDown 0.6s ease; }
-        @keyframes slideInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
-        .breadcrumb { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
-        .unit-title { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-        
-        /* Section Cards */
-        .section-card { background: var(--bg-secondary); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; border-left: 4px solid var(--primary); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .section-card:hover { transform: translateY(-10px) rotateX(5deg); box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2); }
-        .section-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
-        .section-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.2rem; }
-        .section-title { font-size: 1.3rem; font-weight: 600; }
-
-        /* Vocab & Phrases */
-        .vocab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
-        .vocab-card { background: var(--bg-primary); padding: 1rem; border-radius: 10px; border: 2px solid var(--border); transition: all 0.4s; cursor: pointer; }
-        .vocab-card:hover { border-color: var(--primary); transform: translateY(-10px) rotateY(10deg) scale(1.05); box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3); }
-        .vocab-word { font-size: 1.2rem; font-weight: 600; color: var(--primary); }
-        .phrase-item { background: var(--bg-primary); padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border-left: 3px solid var(--success); transition: all 0.3s; }
-        .phrase-item:hover { transform: translateX(10px); box-shadow: 0 5px 15px rgba(16, 185, 129, 0.2); }
-        .audio-btn { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; margin-top: 0.5rem; transition: all 0.3s; }
-        .audio-btn:hover { transform: scale(1.1); box-shadow: 0 0 20px rgba(99, 102, 241, 0.6); }
-
-        /* Action Buttons */
-        .action-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 2rem; }
-        .action-btn { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; padding: 1.5rem; border-radius: 12px; cursor: pointer; transition: all 0.4s; text-align: center; font-weight: 600; }
-        .action-btn:hover { transform: translateY(-10px) rotateX(10deg) scale(1.05); box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4); }
-        .action-btn i { font-size: 2rem; margin-bottom: 0.5rem; display: block; animation: bounce 2s infinite; }
-        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-
-        /* Modals */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.8); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
-        .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .modal { background: var(--bg-primary); border-radius: 20px; padding: 2rem; max-width: 800px; width: 90%; max-height: 90vh; overflow-y: auto; position: relative; animation: modal3DEntrance 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        @keyframes modal3DEntrance { from { opacity: 0; transform: perspective(1000px) rotateX(-20deg) translateY(-100px) scale(0.8); } to { opacity: 1; transform: perspective(1000px) rotateX(0) translateY(0) scale(1); } }
-        .modal-close { position: absolute; top: 1rem; right: 1rem; background: var(--bg-secondary); border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; color: var(--text-secondary); transition: all 0.3s; }
-        .modal-close:hover { background: var(--error); color: white; transform: rotate(180deg) scale(1.2); }
-
-        /* Quiz Styles */
-        .quiz-option { background: var(--bg-primary); padding: 1rem; border-radius: 8px; border: 2px solid var(--border); cursor: pointer; transition: all 0.3s; margin-bottom: 0.5rem; }
-        .quiz-option:hover { border-color: var(--primary); background: var(--bg-secondary); }
-        .quiz-option.correct { border-color: var(--success); background: rgba(16, 185, 129, 0.1); }
-        .quiz-option.incorrect { border-color: var(--error); background: rgba(239, 68, 68, 0.1); animation: shake 0.5s; }
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
-        .quiz-submit { background: var(--primary); color: white; border: none; padding: 1rem; border-radius: 10px; width: 100%; cursor: pointer; margin-top: 1rem; font-weight: bold; }
-
-        /* Flashcards */
-        .flashcard-container { perspective: 1500px; margin: 2rem 0; }
-        .flashcard { width: 100%; height: 300px; position: relative; transform-style: preserve-3d; transition: transform 0.8s; cursor: pointer; }
-        .flashcard.flipped { transform: rotateY(180deg); }
-        .flashcard-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3); }
-        .flashcard-front { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
-        .flashcard-back { background: linear-gradient(135deg, var(--secondary), #db2777); color: white; transform: rotateY(180deg); }
-        .flashcard-controls { display: flex; gap: 1rem; justify-content: center; margin-top: 1rem; }
-        .flashcard-btn { background: var(--primary); color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
-
-        /* Chatbot */
-        .chatbot-container { display: flex; flex-direction: column; height: 400px; }
-        .chat-messages { flex: 1; overflow-y: auto; padding: 1rem; background: var(--bg-secondary); border-radius: 12px; margin-bottom: 1rem; }
-        .chat-message { margin-bottom: 1rem; display: flex; gap: 0.75rem; }
-        .chat-message.user { flex-direction: row-reverse; }
-        .chat-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; }
-        .chat-bubble { background: var(--bg-primary); padding: 1rem; border-radius: 12px; max-width: 80%; box-shadow: var(--shadow); }
-        .chat-input-container { display: flex; gap: 0.5rem; }
-        .chat-input { flex: 1; padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
-        .chat-send { background: var(--primary); color: white; border: none; padding: 0 1.5rem; border-radius: 8px; cursor: pointer; }
-
-        /* Responsive */
-        @media (max-width: 1024px) { .main-container { grid-template-columns: 1fr; } .sidebar { position: static; } }
-    </style>
-</head>
-<body>
-    <div class="bg-animation"></div>
-    
-    <header class="header">
-        <div class="header-content">
-            <div class="logo"><i class="fas fa-graduation-cap"></i><span>EnglishMaster Pro</span></div>
-            <div class="header-actions">
-                <button class="user-stats"><i class="fas fa-fire"></i> Racha: 5 días</button>
-                <button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-moon"></i></button>
-            </div>
-        </div>
-    </header>
-
-    <div class="progress-container">
-        <div class="progress-wrapper">
-            <div class="progress-info">
-                <span id="progressText"><strong>Nivel A1</strong> - Módulo 1 de 3</span>
-                <span id="progressPercent">33% completado</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="progressBar" style="width: 33%"></div></div>
-        </div>
-    </div>
-
-    <div class="level-tabs">
-        <div class="tabs-wrapper">
-            <button class="tab active">A1</button><button class="tab">A2</button><button class="tab">B1</button>
-        </div>
-    </div>
-
-    <div class="main-container">
-        <aside class="sidebar">
-            <h3 class="sidebar-title"><i class="fas fa-book-open"></i> Unidades A1</h3>
-            <ul class="module-list" id="moduleList">
-                <!-- Generated by JS -->
-            </ul>
-        </aside>
-
-        <main class="content-area" id="contentArea">
-            <!-- Dynamic Content -->
-        </main>
-    </div>
-
-    <!-- Modals -->
-    <div id="quizModal" class="modal-overlay"><div class="modal"><button class="modal-close" onclick="closeModal('quizModal')"><i class="fas fa-times"></i></button><h2 class="modal-title">Quiz Interactivo</h2><div id="quizContent"></div></div></div>
-    <div id="flashcardsModal" class="modal-overlay"><div class="modal"><button class="modal-close" onclick="closeModal('flashcardsModal')"><i class="fas fa-times"></i></button><h2 class="modal-title">Flashcards 3D</h2><div id="flashcardsContent"></div></div></div>
-    <div id="chatbotModal" class="modal-overlay"><div class="modal"><button class="modal-close" onclick="closeModal('chatbotModal')"><i class="fas fa-times"></i></button><h2 class="modal-title">Tutor IA</h2><div id="chatbotContent"></div></div></div>
-
-    <script>
-        // --- DATA ---
-        const lessonsDB = [
-            {
-                id: 1, title: "Saludos y presentaciones", subtitle: "Hello / Hi · verbo to be", locked: false,
-                phrases: [
-                    { en: "Hello! My name is Ana.", es: "¡Hola! Me llamo Ana.", pron: "jelóu" },
-                    { en: "How are you? I am fine.", es: "¿Cómo estás? Estoy bien.", pron: "jáu ar iu" }
-                ],
-                vocab: [ { word: "hello", meaning: "hola" }, { word: "name", meaning: "nombre" } ],
-                quiz: [
-                    { q: "¿Cómo se dice 'Hola'?", opts: ["Goodbye", "Hello", "Thanks"], ans: 1 },
-                    { q: "Completa: My name ___ Ana.", opts: ["are", "am", "is"], ans: 2 },
-                    { q: "Nice to meet you significa:", opts: ["Adiós", "Mucho gusto", "Bien"], ans: 1 }
-                ]
-            },
-            {
-                id: 2, title: "Datos personales", subtitle: "Información básica · Wh- questions", locked: true,
-                phrases: [
-                    { en: "Where are you from?", es: "¿De dónde eres?", pron: "juér ar iu" },
-                    { en: "I am from Mexico.", es: "Soy de México.", pron: "ai am fróm" }
-                ],
-                vocab: [ { word: "from", meaning: "de" }, { word: "where", meaning: "dónde" } ],
-                quiz: [
-                    { q: "¿Cómo preguntas el origen?", opts: ["Who are you", "Where are you from", "What is this"], ans: 1 },
-                    { q: "I am ___ Spain.", opts: ["in", "from", "at"], ans: 1 },
-                    { q: "Where significa:", opts: ["Qué", "Quién", "Dónde"], ans: 2 }
-                ]
-            },
-            {
-                id: 3, title: "Rutinas diarias", subtitle: "Present Simple · Horas", locked: true,
-                phrases: [
-                    { en: "I wake up at 7 AM.", es: "Me despierto a las 7.", pron: "wéik ap" },
-                    { en: "She works every day.", es: "Ella trabaja diario.", pron: "wórks" }
-                ],
-                vocab: [ { word: "wake up", meaning: "despertar" }, { word: "work", meaning: "trabajar" } ],
-                quiz: [
-                    { q: "I ___ up at 7.", opts: ["wake", "wakes", "waking"], ans: 0 },
-                    { q: "She ___ every day.", opts: ["work", "works", "working"], ans: 1 },
-                    { q: "Wake up significa:", opts: ["Dormir", "Despertar", "Comer"], ans: 1 }
-                ]
-            }
-        ];
-
-        let currentLessonId = 1;
-        let currentQIndex = 0;
-        let score = 0;
-        let selectedAnswer = null;
-        let currentCard = 0;
-
-        // --- INIT ---
-        function init() {
-            renderSidebar();
-            loadLesson(1);
-            
-            // Theme
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            document.body.setAttribute('data-theme', savedTheme);
-            
-            // Notes
-            const savedNotes = localStorage.getItem('lesson_notes');
-            if (savedNotes) document.querySelector('.notes-textarea').value = savedNotes;
-        }
-
-        // --- RENDER SIDEBAR ---
-        function renderSidebar() {
-            const list = document.getElementById('moduleList');
-            list.innerHTML = '';
-            lessonsDB.forEach(l => {
-                const li = document.createElement('li');
-                li.className = `module-item ${l.id === currentLessonId ? 'active' : ''} ${l.locked ? 'locked' : ''}`;
-                li.onclick = () => !l.locked && loadLesson(l.id);
-                li.innerHTML = `
-                    <div class="module-number">${l.locked ? '<i class="fas fa-lock"></i>' : l.id}</div>
-                    <div>
-                        <div style="font-weight:600">${l.title}</div>
-                        <div style="font-size:0.8rem;opacity:0.8">${l.subtitle.split('·')[0]}</div>
-                    </div>`;
-                list.appendChild(li);
-            });
-        }
-
-        // --- LOAD LESSON ---
-        function loadLesson(id) {
-            currentLessonId = id;
-            const lesson = lessonsDB.find(l => l.id === id);
-            renderSidebar();
-            
-            // Update Progress
-            const percent = Math.round((id / lessonsDB.length) * 100);
-            document.getElementById('progressBar').style.width = `${percent}%`;
-            document.getElementById('progressPercent').innerText = `${percent}% completado`;
-            document.getElementById('progressText').innerHTML = `<strong>Nivel A1</strong> - Módulo ${id} de ${lessonsDB.length}`;
-
-            // Render Content
-            const area = document.getElementById('contentArea');
-            area.style.animation = 'none';
-            area.offsetHeight; 
-            area.style.animation = 'slideInDown 0.6s ease';
-
-            let phrasesHTML = lesson.phrases.map(p => `
-                <div class="phrase-item">
-                    <div style="font-weight:bold;color:var(--primary)">${p.en}</div>
-                    <div style="color:var(--text-secondary)">${p.es}</div>
-                    <div style="font-size:0.8rem;color:var(--secondary)">${p.pron}</div>
-                    <button class="audio-btn" onclick="playAudio('${p.en}')"><i class="fas fa-volume-up"></i> Escuchar</button>
-                </div>`).join('');
-
-            let vocabHTML = lesson.vocab.map(v => `
-                <div class="vocab-card">
-                    <div class="vocab-word">${v.word}</div>
-                    <div style="color:var(--text-secondary)">${v.meaning}</div>
-                </div>`).join('');
-
-            area.innerHTML = `
-                <div class="unit-header">
-                    <div class="breadcrumb">A1 > Módulo ${lesson.id}</div>
-                    <h1 class="unit-title">${lesson.title}</h1>
-                    <p style="color:var(--text-secondary)">${lesson.subtitle}</p>
-                </div>
-                
-                <div class="section-card">
-                    <div class="section-header"><div class="section-icon"><i class="fas fa-comments"></i></div><h2 class="section-title">Frases Clave</h2></div>
-                    ${phrasesHTML}
-                </div>
-
-                <div class="section-card">
-                    <div class="section-header"><div class="section-icon"><i class="fas fa-spell-check"></i></div><h2 class="section-title">Vocabulario</h2></div>
-                    <div class="vocab-grid">${vocabHTML}</div>
-                </div>
-
-                <div class="action-buttons">
-                    <button class="action-btn" onclick="openQuiz()"><i class="fas fa-question-circle"></i>Realizar Quiz</button>
-                    <button class="action-btn" onclick="openFlashcards()"><i class="fas fa-clone"></i>Flashcards</button>
-                    <button class="action-btn" onclick="openChatbot()"><i class="fas fa-robot"></i>Practicar con IA</button>
-                </div>
-
-                <div class="section-card" style="margin-top:2rem">
-                    <h3><i class="fas fa-sticky-note"></i> Mis notas</h3>
-                    <textarea class="notes-textarea" style="width:100%;margin-top:1rem;padding:1rem;border-radius:8px;border:1px solid var(--border)" placeholder="Escribe aquí..."></textarea>
-                    <button class="audio-btn" style="margin-top:0.5rem;background:var(--success)" onclick="saveNotes()">Guardar Notas</button>
-                </div>
-            `;
-        }
-
-        // --- QUIZ SYSTEM ---
-        function openQuiz() {
-            currentQIndex = 0; score = 0;
-            showQuestion();
-            openModal('quizModal');
-        }
-
-        function showQuestion() {
-            const lesson = lessonsDB.find(l => l.id === currentLessonId);
-            const q = lesson.quiz[currentQIndex];
-            const content = document.getElementById('quizContent');
-            
-            let optsHTML = q.opts.map((opt, i) => 
-                `<div class="quiz-option" onclick="selectAnswer(${i})" data-idx="${i}">${opt}</div>`
-            ).join('');
-
-            content.innerHTML = `
-                <div style="margin-bottom:1rem;color:var(--primary)">Pregunta ${currentQIndex+1} de ${lesson.quiz.length}</div>
-                <h3 style="margin-bottom:1.5rem">${q.q}</h3>
-                <div>${optsHTML}</div>
-                <button class="quiz-submit" id="submitBtn" disabled onclick="submitAnswer()">Enviar Respuesta</button>
-            `;
-            selectedAnswer = null;
-        }
-
-        function selectAnswer(idx) {
-            selectedAnswer = idx;
-            document.querySelectorAll('.quiz-option').forEach(o => o.classList.remove('selected'));
-            document.querySelector(`[data-idx="${idx}"]`).classList.add('selected');
-            document.getElementById('submitBtn').disabled = false;
-            document.getElementById('submitBtn').style.opacity = '1';
-        }
-
-        function submitAnswer() {
-            const lesson = lessonsDB.find(l => l.id === currentLessonId);
-            const q = lesson.quiz[currentQIndex];
-            const opts = document.querySelectorAll('.quiz-option');
-            
-            if(selectedAnswer === q.ans) {
-                opts[selectedAnswer].classList.add('correct');
-                score++;
-            } else {
-                opts[selectedAnswer].classList.add('incorrect');
-                opts[q.ans].classList.add('correct');
-            }
-
-            setTimeout(() => {
-                currentQIndex++;
-                if(currentQIndex < lesson.quiz.length) showQuestion();
-                else showResult();
-            }, 1500);
-        }
-
-        function showResult() {
-            const lesson = lessonsDB.find(l => l.id === currentLessonId);
-            const passed = score >= 2; // Aprobar con 2/3
-            
-            if(passed && currentLessonId < lessonsDB.length) {
-                lessonsDB[currentLessonId].locked = false; // Unlock next
-                renderSidebar();
-            }
-
-            const msg = passed ? "¡Excelente! Siguiente nivel desbloqueado." : "Sigue practicando.";
-            document.getElementById('quizContent').innerHTML = `
-                <div style="text-align:center;padding:2rem">
-                    <i class="fas fa-trophy" style="font-size:4rem;color:${passed?'gold':'silver'};margin-bottom:1rem"></i>
-                    <h2>${msg}</h2>
-                    <p>Puntuación: ${score}/${lesson.quiz.length}</p>
-                    <button class="quiz-submit" onclick="closeModal('quizModal')">Continuar</button>
-                </div>
-            `;
-        }
-
-        // --- FLASHCARDS ---
-        function openFlashcards() {
-            currentCard = 0;
-            showCard();
-            openModal('flashcardsModal');
-        }
-
-        function showCard() {
-            const lesson = lessonsDB.find(l => l.id === currentLessonId);
-            const card = lesson.vocab[currentCard];
-            document.getElementById('flashcardsContent').innerHTML = `
-                <div class="flashcard-container">
-                    <div class="flashcard" onclick="this.classList.toggle('flipped')">
-                        <div class="flashcard-face flashcard-front">
-                            <div style="font-size:2rem;font-weight:bold">${card.word}</div>
-                            <div style="margin-top:1rem;opacity:0.8">Click para voltear</div>
-                        </div>
-                        <div class="flashcard-face flashcard-back">
-                            <div style="font-size:2rem;font-weight:bold">${card.meaning}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="flashcard-controls">
-                    <button class="flashcard-btn" onclick="prevCard()"><i class="fas fa-arrow-left"></i></button>
-                    <button class="flashcard-btn" onclick="nextCard()"><i class="fas fa-arrow-right"></i></button>
-                </div>
-                <div style="text-align:center;margin-top:1rem">${currentCard+1} / ${lesson.vocab.length}</div>
-            `;
-        }
-
-        function nextCard() {
-            const lesson = lessonsDB.find(l => l.id === currentLessonId);
-            currentCard = (currentCard + 1) % lesson.vocab.length;
-            showCard();
-        }
-        function prevCard() {
-            const lesson = lessonsDB.find(l => l.id === currentLessonId);
-            currentCard = (currentCard - 1 + lesson.vocab.length) % lesson.vocab.length;
-            showCard();
-        }
-
-        // --- CHATBOT ---
-        function openChatbot() {
-            openModal('chatbotModal');
-            const c = document.getElementById('chatbotContent');
-            if(!c.querySelector('.chatbot-container')) {
-                c.innerHTML = `
-                    <div class="chatbot-container">
-                        <div class="chat-messages" id="chatMsgs">
-                            <div class="chat-message"><div class="chat-avatar">AI</div><div class="chat-bubble">Hello! Let's practice.</div></div>
-                        </div>
-                        <div class="chat-input-container">
-                            <input type="text" class="chat-input" id="chatIn" placeholder="Type here..." onkeypress="if(event.key==='Enter')sendMsg()">
-                            <button class="chat-send" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
-                        </div>
-                    </div>`;
-            }
-        }
-
-        function sendMsg() {
-            const inp = document.getElementById('chatIn');
-            const txt = inp.value.trim();
-            if(!txt) return;
-            
-            const msgs = document.getElementById('chatMsgs');
-            msgs.innerHTML += `<div class="chat-message user"><div class="chat-avatar">Tú</div><div class="chat-bubble">${txt}</div></div>`;
-            inp.value = '';
-            msgs.scrollTop = msgs.scrollHeight;
-
-            setTimeout(() => {
-                let resp = "That's interesting!";
-                if(txt.toLowerCase().includes('hello')) resp = "Hi there!";
-                else if(txt.toLowerCase().includes('name')) resp = "My name is Tutor AI.";
-                
-                msgs.innerHTML += `<div class="chat-message"><div class="chat-avatar">AI</div><div class="chat-bubble">${resp}</div></div>`;
-                msgs.scrollTop = msgs.scrollHeight;
-            }, 1000);
-        }
-
-        // --- UTILS ---
-        function toggleTheme() {
-            const b = document.body;
-            const n = b.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-            b.setAttribute('data-theme', n);
-            localStorage.setItem('theme', n);
-            document.querySelector('.theme-toggle i').className = n === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-        }
-
-        function playAudio(t) { alert("🔊 Reproduciendo: " + t); }
-        function saveNotes() { 
-            localStorage.setItem('lesson_notes', document.querySelector('.notes-textarea').value); 
-            alert("Notas guardadas"); 
-        }
-        function openModal(id) { document.getElementById(id).classList.add('active'); }
-        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-        
-        // Close modal on outside click
-        document.querySelectorAll('.modal-overlay').forEach(o => {
-            o.addEventListener('click', e => { if(e.target === o) o.classList.remove('active'); });
-        });
-
-        // Start
-        init();
-    </script>
-</body>
-</html>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Eternaluz Academy</title>
+<meta name="description" content="Aprende a hacer velas artesanales desde cero. Curso online paso a paso.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wine:#3b0416;--deep:#260009;--rose:#f3b9b4;--ivory:#fff3ea;--gold:#f2b24c}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--wine);color:var(--ivory);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,64px)}h2{font-size:clamp(30px,4.4vw,48px)}h3{font-size:25px}p{margin:0;max-width:60ch}
+.in{max-width:1160px;margin:auto;padding:0 max(20px,4vw)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 26px;border:0;border-radius:99px;background:var(--gold);color:#2b0210;font:700 18px/1.2 Figtree,sans-serif;text-decoration:none;text-align:center;cursor:pointer;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
+header .in{display:flex;align-items:center;gap:12px;padding-block:16px;font-weight:700}header img{width:46px;height:46px;border-radius:50%}
+.hero .in{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(24px,5vw,72px);align-items:center;padding-block:20px 72px}
+.hero p{font-size:20px;margin:20px 0 28px;color:#fbdcd4}.hero small{display:block;margin-top:14px;font-size:15px;color:var(--rose)}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pics img{width:100%;height:clamp(250px,40vw,470px);object-fit:cover;border-radius:200px 200px 22px 22px;display:block}.pics img+img{margin-top:44px}
+/* historia con scroll */
+.story{background:var(--deep)}.story .in{display:grid;grid-template-columns:1fr 1fr;gap:4vw}
+.stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;place-items:center}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#c9524f,#7a1a2f 45%,transparent);opacity:var(--k6,0)}
+.stage svg{position:relative;height:min(76%,600px);max-width:100%}
+.steps>div{min-height:78vh;display:flex;flex-direction:column;justify-content:center;gap:14px}.steps p{font-size:19px;color:#f8d3cb}
+.l{transform-box:fill-box;transform-origin:50% 100%}
+#l0{transform:scaleY(var(--k0,0))}#l1{transform:scaleY(var(--k1,0))}#l2{transform:scaleY(var(--k2,0))}
+#sw{transform:scale(var(--k3,0))}#be{opacity:var(--k4,0);transform:translateY(calc((1 - var(--k4,0))*-90px))}#wi{transform:scaleY(var(--k5,0))}
+#fl{transform:scale(var(--k6,0))}.on #fi{animation:f 1.3s ease-in-out infinite alternate}@keyframes f{to{transform:skewX(3deg) scaleY(1.06)}}
+/* elegir */
+.pick{background:var(--rose);color:#3b0416;padding-block:clamp(56px,8vw,104px)}.pick .in{display:grid;gap:26px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}legend{font-weight:700;margin-bottom:12px;padding:0}
+label{position:relative;cursor:pointer}label input{position:absolute;opacity:0}label span{display:grid;place-items:center;text-align:center;min-height:74px;padding:12px;border-radius:18px;background:#fff3ea;font-weight:600;border:3px solid transparent}
+label input:checked+span{background:#3b0416;color:#fff3ea}label input:focus-visible+span{border-color:#9d2442}
+.msg{background:#fff3ea;border-radius:22px 22px 22px 4px;padding:18px 20px;max-width:600px}.pick .btn{background:#3b0416;color:#fff3ea;justify-self:start}
+.learn{padding-block:clamp(56px,8vw,104px)}.learn .in{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(28px,6vw,90px)}
+.big{font:400 clamp(84px,13vw,160px)/.9 Gloock,serif;color:var(--gold)}ul{margin:0;padding:0;list-style:none}li{padding:16px 0;border-bottom:1px solid #7b3145;font-size:19px}
+.safe{background:var(--gold);color:#2b0210;padding-block:clamp(48px,6vw,80px)}.safe .in{display:grid;grid-template-columns:1fr 1.3fr;gap:clamp(20px,6vw,90px);align-items:center}
+.faq{padding-block:clamp(56px,8vw,96px)}details{border-bottom:1px solid #7b3145}summary{cursor:pointer;padding:20px 0;font-weight:700;font-size:19px}details p{padding-bottom:20px;color:#fbdcd4}
+.end{background:var(--deep);text-align:center;padding-block:clamp(64px,9vw,120px)}.end p{margin:16px auto 28px}
+footer{background:var(--deep);font-size:14px;color:#dba9a4;padding-bottom:104px}footer p{max-width:80ch}
+.bar{position:fixed;inset:auto 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#260009ee;transform:translateY(110%);transition:transform .3s;z-index:5;text-align:center}.bar.show{transform:none}.bar .btn{width:min(100%,460px)}
+#warn{position:fixed;inset:16px 16px auto;margin:auto;max-width:440px;background:#fff3ea;color:#3b0416;padding:16px 20px;border-radius:14px;z-index:9;font-weight:600}
+@media(max-width:760px){.hero .in,.learn .in,.safe .in{grid-template-columns:1fr}.hero .in{padding-top:8px;padding-bottom:56px}.pics img{height:230px}.pics img+img{margin-top:24px}.hero .btn,.pick .btn{width:100%}
+.story .in{grid-template-columns:1fr}.stage{height:56vh;height:56svh;background:var(--deep);z-index:1;margin-inline:-20px}.stage svg{height:92%}.steps>div{min-height:62vh;justify-content:flex-start;padding-top:28px}fieldset{gap:8px}label span{font-size:15px;padding:8px 6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.on #fi{animation:none}.btn,.bar{transition:none}}
+@media(min-width:761px){.bar{display:none}}</style></head><body>
+<header><div class="in"><img src="logo.webp" alt="" width="46" height="46">Eternaluz Academy</div></header>
+<main>
+<section class="hero"><div class="in"><div><h1>Aprende a hacer velas que parecen flores y postres</h1><p>Un curso online paso a paso, desde cero. A tu ritmo y desde tu casa.</p><a class="btn wa" href="#elige">Quiero información por WhatsApp</a><small>Te respondemos tus dudas antes de que pagues.</small></div>
+<div class="pics"><img src="peonias.webp" alt="Velas con forma de peonía, rosa y marfil" width="485" height="770"><img src="postre.webp" alt="Velas tipo postre en copa de vidrio" width="499" height="770"></div></div></section>
+<section class="story" id="historia"><div class="in"><div class="stage" id="stage"><svg viewBox="0 0 400 580" role="img" aria-label="Una vela tipo postre que se arma capa por capa y se enciende">
+<defs><clipPath id="c"><path d="M82 230 102 420Q110 466 200 466T298 420L318 230Z"/></clipPath><linearGradient id="g" x2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".25" stop-color="#fff" stop-opacity=".06"/><stop offset=".85" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs>
+<ellipse cx="200" cy="548" rx="150" ry="17" fill="#120004"/><path d="M190 464h20l5 58q50 4 62 18H123q12-14 62-18Z" fill="#e9b9b6" opacity=".55"/>
+<g clip-path="url(#c)"><path d="M70 220H330V470H70Z" fill="#fff" opacity=".07"/><rect id="l0" class="l" x="70" y="386" width="260" height="84" fill="#b3203f"/><rect id="l1" class="l" x="70" y="308" width="260" height="80" fill="#ef9296"/><rect id="l2" class="l" x="70" y="240" width="260" height="70" fill="#ffe9d6"/></g>
+<g id="sw" class="l"><path d="M96 240q-8-42 40-44 64-16 128 0 48 2 40 44-104 22-208 0Z" fill="#ffe9d6"/><path d="M130 200q-4-34 34-36 36-10 72 0 38 2 34 36-70 18-140 0Z" fill="#fff4e8"/><path d="M160 168q0-26 40-34 40 8 40 34-40 12-80 0Z" fill="#ffe9d6"/><path d="M104 236q96 18 196-8M136 197q64 14 130-6" fill="none" stroke="#e8b99f" stroke-width="4" stroke-linecap="round"/></g>
+<g id="be"><path d="M88 176q28-24 56 4 4 34-26 58-36-24-30-62Z" fill="#d42a43"/><path d="M256 180q28-28 56-4 6 38-30 62-30-24-26-58Z" fill="#d42a43"/><path d="M92 176q10-16 24-6 14-12 26 6-26 12-50 0ZM258 178q10-16 24-6 14-12 28 4-26 14-52 2Z" fill="#6d8b3a"/><path d="M106 194v5m14-3v5m-8 11v5m164-23v5m14-3v5m-8 11v5" stroke="#ffd9a0" stroke-width="4" stroke-linecap="round"/></g>
+<rect id="wi" class="l" x="197" y="104" width="6" height="36" rx="3" fill="#6b3a2c"/>
+<g id="fl" class="l"><g id="fi" class="l"><path d="M204 12c6 34 34 48 34 76a38 34 0 0 1-76 0c0-30 34-40 42-76Z" fill="#f6a92f"/><path d="M203 54c4 18 18 26 18 40a20 20 0 0 1-40 0c0-16 18-22 22-40Z" fill="#fff0b8"/></g></g>
+<path d="M82 230 102 420Q110 466 200 466T298 420L318 230Z" fill="url(#g)" stroke="#ffe2dc" stroke-opacity=".55" stroke-width="4"/></svg></div>
+<div class="steps"><div><h2>Baja y prepara tu primera vela</h2><p>Primero eliges la cera, la mides y le das color y aroma.</p></div><div><h2>Viertes las capas</h2><p>Aprendes las medidas y los porcentajes, para no desperdiciar material.</p></div><div><h2>La decoras como un postre</h2><p>Crema, frutas y flores, todo hecho de cera.</p></div><div><h2>Y la enciendes</h2><p>Lista para regalar, para tu casa o para vender.</p><a class="btn" href="#elige" style="align-self:start">Elegir mi primera vela</a></div></div></div></section>
+<section class="pick" id="elige"><div class="in"><h2>¿Qué vela te gustaría hacer primero?</h2>
+<fieldset><legend>Elige una</legend><label><input type="radio" name="v" id="v1" value="velas tipo postre" checked><span>Tipo postre</span></label><label><input type="radio" name="v" id="v2" value="velas con flores"><span>Con flores</span></label><label><input type="radio" name="v" id="v3" value="velas aromáticas"><span>Aromáticas</span></label></fieldset>
+<fieldset><legend>¿Para qué?</legend><label><input type="radio" name="p" id="p1" value="para vender" checked><span>Para vender</span></label><label><input type="radio" name="p" id="p2" value="para regalar"><span>Para regalar</span></label><label><input type="radio" name="p" id="p3" value="como pasatiempo"><span>Pasatiempo</span></label></fieldset>
+<div class="msg" id="msg" aria-live="polite">Hola, quiero aprender a hacer velas tipo postre para vender. ¿Me das información del curso?</div><a class="btn wa" href="#elige">Enviar este mensaje por WhatsApp</a></div></section>
+<section class="learn"><div class="in"><div><div class="big">+60</div><h2>clases, desde lo más básico</h2></div><ul><li>Materiales, ceras y medidas de seguridad</li><li>Color, aroma, pabilos y moldes</li><li>Velas tipo postre y otros estilos</li><li>Cómo calcular tus costos y cuánto cobrar</li><li>Lista de proveedores y clases de regalo</li><li>Certificado al terminar y acceso de por vida</li></ul></div></section>
+<section class="safe"><div class="in"><h2>7 días de garantía</h2><p>Entras, ves las clases y decides. Si no es para ti, pides la devolución dentro de los primeros 7 días. El pago se hace en Hotmart.</p></div></section>
+<section class="faq"><div class="in"><h2>Preguntas frecuentes</h2><details open><summary>¿Necesito experiencia?</summary><p>No. El curso empieza desde cero.</p></details><details><summary>¿Cuándo puedo ver las clases?</summary><p>Cuando quieras. Son online y puedes repetirlas las veces que necesites.</p></details><details><summary>¿Cómo pago?</summary><p>Con tarjeta o PayPal, y en efectivo en algunos países. Por WhatsApp te contamos el precio y qué opciones hay en el tuyo.</p></details><details><summary>¿Cuánto voy a ganar si vendo velas?</summary><p>Depende de ti, de tus costos y de tu mercado. El curso te enseña a calcular tus precios, pero no garantiza ingresos.</p></details></div></section>
+<section class="end"><div class="in"><h2>Tu primera vela empieza con un mensaje</h2><p>Cuéntanos qué quieres hacer y te explicamos cómo es el curso.</p><a class="btn wa" href="#elige">Escribir por WhatsApp</a></div></section></main>
+<footer><div class="in"><p>Eternaluz Academy recomienda como afiliada el curso «Diseña y Crea Velas Artesanales», de Yuly Mar Rivas, y recibe una comisión por cada venta. Imágenes ilustrativas creadas con inteligencia artificial.</p></div></footer>
+<div class="bar" id="bar"><a class="btn wa" href="#elige">Escribir por WhatsApp</a></div>
+<script>{
+// PON AQUÍ TU NÚMERO: código de país + número, solo dígitos. Ejemplo: 593XXXXXXXXX
+const WHATSAPP = "593968107948";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const sync=()=>{const t=`Hola, quiero aprender a hacer ${$('[name=v]:checked').value} ${$('[name=p]:checked').value}. ¿Me das información del curso?`;$('#msg').textContent=t;if(WHATSAPP)$$('.wa').forEach(a=>{a.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;a.target='_blank';a.rel='noopener'})};
+$$('input').forEach(i=>i.addEventListener('change',sync));sync();
+if(!WHATSAPP)$$('.wa').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('#warn')?.remove();const d=document.createElement('div');d.id='warn';d.role='status';d.textContent='Vista previa: falta poner el número de WhatsApp.';document.body.append(d);setTimeout(()=>d.remove(),3500)}));
+const story=$('#historia'),stage=$('#stage'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let busy=0;
+const draw=()=>{busy=0;const r=story.getBoundingClientRect(),h=innerHeight,p=still?1:Math.min(1,Math.max(0,(h*.35-r.top)/(r.height-h*.88)));
+for(let i=0;i<7;i++)stage.style.setProperty('--k'+i,Math.min(1,Math.max(0,p*7.4-i)).toFixed(3));stage.classList.toggle('on',p>.93);
+const e=$('#elige').getBoundingClientRect(),z=$('.end').getBoundingClientRect();$('#bar').classList.toggle('show',scrollY>h*.8&&!(e.top<h*.8&&e.bottom>h*.3)&&z.top>h*.7)};
+const q=()=>{if(!busy)busy=requestAnimationFrame(draw)};addEventListener('scroll',q,{passive:true});addEventListener('resize',q);draw();
+}</script></body></html>
